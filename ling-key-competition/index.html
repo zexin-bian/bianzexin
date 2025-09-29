@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户登录 - 行为数据收集</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .title {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .success-page {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .success-message {
+            font-size: 28px;
+            color: #28a745;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        
+        .emoji {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+        
+        .tip {
+            color: #6c757d;
+            font-size: 14px;
+            margin-top: 15px;
+        }
+        
+        .loading {
+            display: none;
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .data-info {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .admin-link {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 15px;
+            border-radius: 20px;
+            text-decoration: none;
+            color: #333;
+            font-size: 14px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .attack-status {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            max-width: 300px;
+            display: none;
+        }
+        
+        .attack-status.under-attack {
+            display: block;
+            border-left: 4px solid #ff6b6b;
+        }
+        
+        .attack-status.defended {
+            display: block;
+            border-left: 4px solid #00b894;
+        }
+        
+        .attack-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .attack-info {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .attack-count {
+            font-size: 18px;
+            font-weight: 600;
+            color: #ff6b6b;
+        }
+        
+        .defense-message {
+            color: #00b894;
+            font-weight: 600;
+        }
+        
+        .captcha-container {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            display: none;
+        }
+        
+        .captcha-container.active {
+            display: block;
+            border-color: #ff6b6b;
+        }
+        
+        .captcha-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .captcha-level-2 {
+            border-color: #ffc107;
+        }
+        
+        .captcha-level-3 {
+            border-color: #dc3545;
+        }
+        
+        .captcha-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 5px;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        
+        .captcha-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .captcha-image {
+            width: 100%;
+            height: 80px;
+            background: #fff;
+            border: 2px solid #e9ecef;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+            user-select: none;
+        }
+        
+        .captcha-refresh {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .captcha-refresh:hover {
+            background: #5a6268;
+        }
+        
+        .captcha-slider {
+            width: 100%;
+            height: 40px;
+            background: #e9ecef;
+            border-radius: 20px;
+            position: relative;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+        
+        .captcha-slider-track {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #28a745 0%, #20c997 100%);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .captcha-slider-thumb {
+            width: 36px;
+            height: 36px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            transition: left 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+        
+        .captcha-slider-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            pointer-events: none;
+        }
+        
+        .captcha-slider.completed .captcha-slider-thumb {
+            left: calc(100% - 38px);
+        }
+        
+        .captcha-puzzle {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .puzzle-piece {
+            width: 60px;
+            height: 60px;
+            background: #fff;
+            border: 2px solid #e9ecef;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .puzzle-piece:hover {
+            border-color: #667eea;
+            transform: scale(1.05);
+        }
+        
+        .puzzle-piece.selected {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+        
+        .captcha-instructions {
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <a href="admin.html" class="admin-link">📊 数据管理</a>
+    <a href="brute-force-attack.html" class="admin-link" style="top: 60px;">🔓 攻击测试</a>
+    
+    <div class="attack-status" id="attackStatus">
+        <div class="attack-title">🛡️ 安全状态</div>
+        <div class="attack-info" id="attackInfo">系统正常运行</div>
+        <div class="attack-count" id="attackCount">0</div>
+        <div class="defense-message" id="defenseMessage" style="display: none;">防御系统已激活</div>
+    </div>
+    
+    <div class="container" id="loginContainer">
+        <h2 class="title">用户登录</h2>
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username" class="form-label">用户名</label>
+                <input type="text" class="form-control" id="username" name="username" 
+                       placeholder="请输入用户名" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">密码</label>
+                <input type="password" class="form-control" id="password" name="password" 
+                       placeholder="请输入密码" required>
+            </div>
+
+            <button type="submit" class="btn" id="loginBtn">
+                <span class="loading">
+                    <span class="spinner"></span>
+                    登录中...
+                </span>
+                <span class="normal">登录</span>
+            </button>
+        </form>
+
+        <!-- 第二等级验证码：滑动验证 -->
+        <div class="captcha-container captcha-level-2" id="captchaLevel2">
+            <div class="captcha-title">🛡️ 安全验证 - 滑动验证</div>
+            <div class="captcha-instructions">请将滑块拖拽到最右侧完成验证</div>
+            <div class="captcha-slider" id="captchaSlider">
+                <div class="captcha-slider-track">
+                    <div class="captcha-slider-thumb">→</div>
+                    <div class="captcha-slider-text">滑动验证</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第三等级验证码：拼图验证 -->
+        <div class="captcha-container captcha-level-3" id="captchaLevel3">
+            <div class="captcha-title">🔒 高级安全验证 - 拼图验证</div>
+            <div class="captcha-instructions">请按顺序点击数字：1 → 2 → 3 → 4 → 5</div>
+            <div class="captcha-puzzle" id="captchaPuzzle">
+                <div class="puzzle-piece" data-number="3">3</div>
+                <div class="puzzle-piece" data-number="1">1</div>
+                <div class="puzzle-piece" data-number="5">5</div>
+                <div class="puzzle-piece" data-number="2">2</div>
+                <div class="puzzle-piece" data-number="4">4</div>
+                <div class="puzzle-piece" data-number="6">6</div>
+                <div class="puzzle-piece" data-number="7">7</div>
+                <div class="puzzle-piece" data-number="8">8</div>
+                <div class="puzzle-piece" data-number="9">9</div>
+            </div>
+        </div>
+
+        <div class="tip">
+            提示：密码统一为 123456
+        </div>
+    </div>
+
+    <div class="container" id="successContainer" style="display: none;">
+        <div class="success-page">
+            <div class="emoji">🎉</div>
+            <div class="success-message">假期要到啦~hiahiahia</div>
+            <p style="color: #666; margin-bottom: 20px;">登录成功！欢迎回来~</p>
+            
+            <div class="data-info">
+                <strong>📊 行为数据已收集</strong><br>
+                本次登录已记录您的行为特征数据，包括：<br>
+                • 鼠标移动轨迹<br>
+                • 击键时序模式<br>
+                • 点击行为数据<br>
+                • 会话交互信息
+            </div>
+            
+            <button class="btn" onclick="location.reload()" style="margin-top: 20px;">
+                重新登录
+            </button>
+        </div>
+    </div>
+
+    <script>
+        class BehaviorCollector {
+            constructor() {
+                this.behaviorData = {
+                    mouseMovements: [],
+                    keystrokeTimings: [],
+                    clickEvents: [],
+                    scrollEvents: [],
+                    focusEvents: [],
+                    sessionStartTime: Date.now(),
+                    sessionId: this.generateSessionId()
+                };
+                
+                this.isCollecting = true;
+                this.setupEventListeners();
+            }
+
+            generateSessionId() {
+                return 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            }
+
+            setupEventListeners() {
+                // 鼠标移动追踪
+                document.addEventListener('mousemove', (e) => {
+                    if (!this.isCollecting) return;
+                    this.behaviorData.mouseMovements.push({
+                        x: e.clientX,
+                        y: e.clientY,
+                        timestamp: Date.now() - this.behaviorData.sessionStartTime
+                    });
+                });
+
+                // 键盘事件追踪
+                document.addEventListener('keydown', (e) => {
+                    if (!this.isCollecting) return;
+                    this.behaviorData.keystrokeTimings.push({
+                        key: e.key,
+                        keyCode: e.keyCode,
+                        timestamp: Date.now() - this.behaviorData.sessionStartTime
+                    });
+                });
+
+                // 点击事件追踪
+                document.addEventListener('click', (e) => {
+                    if (!this.isCollecting) return;
+                    this.behaviorData.clickEvents.push({
+                        x: e.clientX,
+                        y: e.clientY,
+                        timestamp: Date.now() - this.behaviorData.sessionStartTime,
+                        target: e.target.tagName,
+                        targetId: e.target.id
+                    });
+                });
+
+                // 滚动事件追踪
+                document.addEventListener('scroll', (e) => {
+                    if (!this.isCollecting) return;
+                    this.behaviorData.scrollEvents.push({
+                        scrollX: window.scrollX,
+                        scrollY: window.scrollY,
+                        timestamp: Date.now() - this.behaviorData.sessionStartTime
+                    });
+                });
+
+                // 焦点事件追踪
+                document.addEventListener('focusin', (e) => {
+                    if (!this.isCollecting) return;
+                    this.behaviorData.focusEvents.push({
+                        target: e.target.tagName,
+                        targetId: e.target.id,
+                        timestamp: Date.now() - this.behaviorData.sessionStartTime
+                    });
+                });
+            }
+
+            calculateBehaviorFeatures() {
+                const mouseMovements = this.behaviorData.mouseMovements;
+                const keystrokeTimings = this.behaviorData.keystrokeTimings;
+                
+                // 计算鼠标移动速度
+                let mouseVelocity = 0;
+                if (mouseMovements.length > 1) {
+                    let totalDistance = 0;
+                    for (let i = 1; i < mouseMovements.length; i++) {
+                        const prev = mouseMovements[i-1];
+                        const curr = mouseMovements[i];
+                        const distance = Math.sqrt(
+                            Math.pow(curr.x - prev.x, 2) + Math.pow(curr.y - prev.y, 2)
+                        );
+                        totalDistance += distance;
+                    }
+                    mouseVelocity = totalDistance / (mouseMovements.length - 1);
+                }
+
+                // 计算击键节奏
+                let keystrokeRhythm = 0;
+                if (keystrokeTimings.length > 1) {
+                    const intervals = [];
+                    for (let i = 1; i < keystrokeTimings.length; i++) {
+                        intervals.push(keystrokeTimings[i].timestamp - keystrokeTimings[i-1].timestamp);
+                    }
+                    keystrokeRhythm = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+                }
+
+                // 计算其他特征
+                const sessionDuration = Date.now() - this.behaviorData.sessionStartTime;
+                const clickCount = this.behaviorData.clickEvents.length;
+                const movementCount = this.behaviorData.mouseMovements.length;
+                const keystrokeCount = this.behaviorData.keystrokeTimings.length;
+
+                // 判断异常行为
+                const isUnusual = mouseVelocity > 100 || keystrokeRhythm < 50 || 
+                                 clickCount > 20 || mouseVelocity < 5;
+
+                return {
+                    mouseVelocity: Math.round(mouseVelocity * 100) / 100,
+                    keystrokeRhythm: Math.round(keystrokeRhythm * 100) / 100,
+                    isUnusual: isUnusual,
+                    clickCount: clickCount,
+                    movementCount: movementCount,
+                    keystrokeCount: keystrokeCount,
+                    sessionDuration: sessionDuration
+                };
+            }
+
+            saveToLocalStorage() {
+                if (!this.isCollecting) return;
+                
+                this.isCollecting = false;
+                
+                const behaviorFeatures = this.calculateBehaviorFeatures();
+                
+                const dataToSave = {
+                    ...this.behaviorData,
+                    behaviorFeatures: behaviorFeatures,
+                    sessionEndTime: Date.now(),
+                    userAgent: navigator.userAgent,
+                    screenResolution: `${screen.width}x${screen.height}`,
+                    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                    timestamp: new Date().toISOString()
+                };
+
+                try {
+                    // 保存到localStorage
+                    const existingData = JSON.parse(localStorage.getItem('behaviorData') || '{"sessions": []}');
+                    existingData.sessions.push(dataToSave);
+                    existingData.lastUpdate = new Date().toISOString();
+                    existingData.totalSessions = existingData.sessions.length;
+                    
+                    localStorage.setItem('behaviorData', JSON.stringify(existingData));
+                    
+                    // 同时保存到sessionStorage作为备份
+                    sessionStorage.setItem('currentSession', JSON.stringify(dataToSave));
+                    
+                    console.log('行为数据已保存到本地存储');
+                    return true;
+                } catch (error) {
+                    console.error('保存行为数据时出错:', error);
+                    return false;
+                }
+            }
+        }
+
+        // 初始化行为收集器
+        const behaviorCollector = new BehaviorCollector();
+        
+        // 攻击检测和防御系统
+        class AttackDefenseSystem {
+            constructor() {
+                this.failedAttempts = 0;
+                this.maxAttempts = 5;
+                this.lockoutTime = 30000; // 30秒锁定
+                this.isLocked = false;
+                this.attackStartTime = null;
+                this.attackCount = 0;
+                this.captchaLevel = 0; // 0: 无验证码, 1: 第二等级, 2: 第三等级
+                this.sliderCompleted = false;
+                this.puzzleCompleted = false;
+                this.puzzleSequence = [];
+                this.expectedSequence = [1, 2, 3, 4, 5];
+                this.setupAttackDetection();
+                this.setupCaptcha();
+            }
+            
+            setupAttackDetection() {
+                // 监听来自攻击工具的通信
+                window.addEventListener('message', (event) => {
+                    if (event.data.type === 'ATTACK_START') {
+                        this.handleAttackStart();
+                    } else if (event.data.type === 'ATTACK_ATTEMPT') {
+                        this.handleAttackAttempt(event.data);
+                    } else if (event.data.type === 'ATTACK_STOP') {
+                        this.handleAttackStop();
+                    } else if (event.data.type === 'TRIGGER_CAPTCHA') {
+                        this.activateCaptcha(event.data.data.level);
+                    } else if (event.data.type === 'RESET_CAPTCHA') {
+                        this.resetAllCaptcha();
+                    }
+                });
+                
+                // 检测快速连续登录尝试
+                this.detectRapidAttempts();
+            }
+            
+            handleAttackStart() {
+                this.attackStartTime = Date.now();
+                this.attackCount = 0;
+                this.showAttackStatus('under-attack', '检测到撞库攻击！', '攻击尝试次数');
+                console.log('🚨 检测到撞库攻击开始');
+            }
+            
+            handleAttackAttempt(data) {
+                this.attackCount++;
+                this.updateAttackCount(this.attackCount);
+                
+                // 根据攻击次数触发不同等级的验证码
+                if (this.attackCount >= 2 && this.attackCount < 5) {
+                    // 触发第二等级验证码（滑动验证）
+                    if (this.captchaLevel === 0) {
+                        this.activateCaptcha(1);
+                    }
+                } else if (this.attackCount >= 5) {
+                    // 触发第三等级验证码（拼图验证）
+                    if (this.captchaLevel < 2) {
+                        this.activateCaptcha(2);
+                    }
+                }
+                
+                // 如果攻击次数过多，激活完全防御
+                if (this.attackCount > 8) {
+                    this.activateDefense();
+                }
+            }
+            
+            handleAttackStop() {
+                this.showAttackStatus('defended', '攻击已停止', '总攻击次数');
+                setTimeout(() => {
+                    this.hideAttackStatus();
+                }, 5000);
+            }
+            
+            detectRapidAttempts() {
+                let lastAttemptTime = 0;
+                const rapidThreshold = 2000; // 2秒内多次尝试
+                
+                const originalSubmit = document.getElementById('loginForm').onsubmit;
+                
+                document.getElementById('loginForm').addEventListener('submit', (e) => {
+                    const now = Date.now();
+                    if (now - lastAttemptTime < rapidThreshold) {
+                        this.failedAttempts++;
+                        if (this.failedAttempts >= 3) {
+                            this.activateDefense();
+                        }
+                    }
+                    lastAttemptTime = now;
+                });
+            }
+            
+            activateDefense() {
+                this.isLocked = true;
+                this.showAttackStatus('defended', '防御系统已激活', '登录已锁定');
+                document.getElementById('defenseMessage').style.display = 'block';
+                
+                // 锁定登录表单
+                const loginBtn = document.getElementById('loginBtn');
+                const usernameInput = document.getElementById('username');
+                const passwordInput = document.getElementById('password');
+                
+                loginBtn.disabled = true;
+                usernameInput.disabled = true;
+                passwordInput.disabled = true;
+                
+                // 显示锁定消息
+                const tip = document.querySelector('.tip');
+                tip.innerHTML = '⚠️ 检测到异常登录行为，账户已临时锁定';
+                tip.style.color = '#ff6b6b';
+                
+                // 30秒后解锁
+                setTimeout(() => {
+                    this.unlockAccount();
+                }, this.lockoutTime);
+                
+                console.log('🛡️ 防御系统已激活，账户已锁定');
+            }
+            
+            activateCaptcha(level) {
+                this.captchaLevel = level;
+                
+                if (level === 1) {
+                    // 激活第二等级验证码（滑动验证）
+                    document.getElementById('captchaLevel2').classList.add('active');
+                    document.getElementById('captchaLevel3').classList.remove('active');
+                    this.sliderCompleted = false;
+                    console.log('🛡️ 第二等级验证码已激活：滑动验证');
+                } else if (level === 2) {
+                    // 激活第三等级验证码（拼图验证）
+                    document.getElementById('captchaLevel2').classList.remove('active');
+                    document.getElementById('captchaLevel3').classList.add('active');
+                    this.puzzleCompleted = false;
+                    this.puzzleSequence = [];
+                    this.shufflePuzzle();
+                    console.log('🔒 第三等级验证码已激活：拼图验证');
+                }
+            }
+            
+            setupCaptcha() {
+                // 设置滑动验证码
+                const slider = document.getElementById('captchaSlider');
+                let isDragging = false;
+                let startX = 0;
+                let currentX = 0;
+                
+                slider.addEventListener('mousedown', (e) => {
+                    isDragging = true;
+                    startX = e.clientX;
+                    slider.style.cursor = 'grabbing';
+                });
+                
+                document.addEventListener('mousemove', (e) => {
+                    if (!isDragging) return;
+                    
+                    currentX = e.clientX - startX;
+                    const maxX = slider.offsetWidth - 40;
+                    currentX = Math.max(0, Math.min(currentX, maxX));
+                    
+                    const thumb = slider.querySelector('.captcha-slider-thumb');
+                    thumb.style.left = currentX + 'px';
+                    
+                    // 检查是否完成滑动
+                    if (currentX >= maxX - 5) {
+                        this.completeSlider();
+                    }
+                });
+                
+                document.addEventListener('mouseup', () => {
+                    if (isDragging) {
+                        isDragging = false;
+                        slider.style.cursor = 'pointer';
+                        
+                        // 如果没有完成，重置位置
+                        if (currentX < slider.offsetWidth - 40 - 5) {
+                            const thumb = slider.querySelector('.captcha-slider-thumb');
+                            thumb.style.left = '2px';
+                        }
+                    }
+                });
+                
+                // 设置拼图验证码
+                const puzzlePieces = document.querySelectorAll('.puzzle-piece');
+                puzzlePieces.forEach(piece => {
+                    piece.addEventListener('click', () => {
+                        const number = parseInt(piece.dataset.number);
+                        if (this.expectedSequence.includes(number) && !this.puzzleSequence.includes(number)) {
+                            this.puzzleSequence.push(number);
+                            piece.classList.add('selected');
+                            
+                            // 检查是否完成
+                            if (this.puzzleSequence.length === this.expectedSequence.length) {
+                                this.completePuzzle();
+                            }
+                        }
+                    });
+                });
+            }
+            
+            completeSlider() {
+                this.sliderCompleted = true;
+                const slider = document.getElementById('captchaSlider');
+                slider.classList.add('completed');
+                
+                // 隐藏验证码
+                setTimeout(() => {
+                    document.getElementById('captchaLevel2').classList.remove('active');
+                    this.captchaLevel = 0;
+                    console.log('✅ 滑动验证完成');
+                }, 1000);
+            }
+            
+            completePuzzle() {
+                // 检查顺序是否正确
+                const isCorrect = this.puzzleSequence.every((num, index) => num === this.expectedSequence[index]);
+                
+                if (isCorrect) {
+                    this.puzzleCompleted = true;
+                    
+                    // 隐藏验证码
+                    setTimeout(() => {
+                        document.getElementById('captchaLevel3').classList.remove('active');
+                        this.captchaLevel = 0;
+                        console.log('✅ 拼图验证完成');
+                    }, 1000);
+                } else {
+                    // 重置拼图
+                    this.resetPuzzle();
+                }
+            }
+            
+            resetPuzzle() {
+                this.puzzleSequence = [];
+                const puzzlePieces = document.querySelectorAll('.puzzle-piece');
+                puzzlePieces.forEach(piece => {
+                    piece.classList.remove('selected');
+                });
+                this.shufflePuzzle();
+            }
+            
+            shufflePuzzle() {
+                const puzzleContainer = document.getElementById('captchaPuzzle');
+                const pieces = Array.from(puzzleContainer.children);
+                
+                // 打乱顺序
+                for (let i = pieces.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    puzzleContainer.insertBefore(pieces[j], pieces[i]);
+                }
+            }
+            
+            resetAllCaptcha() {
+                // 重置所有验证码状态
+                this.captchaLevel = 0;
+                this.sliderCompleted = false;
+                this.puzzleCompleted = false;
+                this.puzzleSequence = [];
+                
+                // 隐藏所有验证码
+                document.getElementById('captchaLevel2').classList.remove('active');
+                document.getElementById('captchaLevel3').classList.remove('active');
+                
+                // 重置滑动验证码
+                const slider = document.getElementById('captchaSlider');
+                slider.classList.remove('completed');
+                const thumb = slider.querySelector('.captcha-slider-thumb');
+                thumb.style.left = '2px';
+                
+                // 重置拼图验证码
+                this.resetPuzzle();
+                
+                console.log('🔄 所有验证码已重置');
+            }
+            
+            unlockAccount() {
+                this.isLocked = false;
+                this.failedAttempts = 0;
+                
+                const loginBtn = document.getElementById('loginBtn');
+                const usernameInput = document.getElementById('username');
+                const passwordInput = document.getElementById('password');
+                const tip = document.querySelector('.tip');
+                
+                loginBtn.disabled = false;
+                usernameInput.disabled = false;
+                passwordInput.disabled = false;
+                
+                tip.innerHTML = '提示：密码统一为 123456';
+                tip.style.color = '#666';
+                
+                this.hideAttackStatus();
+                console.log('🔓 账户已解锁');
+            }
+            
+            showAttackStatus(type, info, countLabel) {
+                const status = document.getElementById('attackStatus');
+                const attackInfo = document.getElementById('attackInfo');
+                const attackCount = document.getElementById('attackCount');
+                
+                status.className = `attack-status ${type}`;
+                attackInfo.textContent = info;
+                attackCount.textContent = countLabel;
+            }
+            
+            updateAttackCount(count) {
+                document.getElementById('attackCount').textContent = count;
+            }
+            
+            hideAttackStatus() {
+                const status = document.getElementById('attackStatus');
+                status.className = 'attack-status';
+                document.getElementById('defenseMessage').style.display = 'none';
+            }
+        }
+        
+        // 初始化防御系统
+        const defenseSystem = new AttackDefenseSystem();
+
+        // 处理登录表单
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            // 检查是否被锁定
+            if (defenseSystem.isLocked) {
+                alert('账户已被锁定，请稍后再试');
+                return;
+            }
+
+            // 检查验证码状态
+            if (defenseSystem.captchaLevel === 1 && !defenseSystem.sliderCompleted) {
+                alert('请先完成滑动验证');
+                return;
+            }
+            
+            if (defenseSystem.captchaLevel === 2 && !defenseSystem.puzzleCompleted) {
+                alert('请先完成拼图验证');
+                return;
+            }
+
+            // 检查密码
+            if (password !== '123456') {
+                alert('密码错误！请输入 123456');
+                return;
+            }
+
+            // 显示加载状态
+            const loginBtn = document.getElementById('loginBtn');
+            const loadingSpan = loginBtn.querySelector('.loading');
+            const normalSpan = loginBtn.querySelector('.normal');
+            
+            loadingSpan.style.display = 'inline';
+            normalSpan.style.display = 'none';
+            loginBtn.disabled = true;
+
+            try {
+                // 模拟登录延迟
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                // 保存行为数据
+                const saveSuccess = behaviorCollector.saveToLocalStorage();
+                
+                if (saveSuccess) {
+                    // 显示成功页面
+                    document.getElementById('loginContainer').style.display = 'none';
+                    document.getElementById('successContainer').style.display = 'block';
+                } else {
+                    alert('数据保存失败，但登录成功');
+                    document.getElementById('loginContainer').style.display = 'none';
+                    document.getElementById('successContainer').style.display = 'block';
+                }
+                
+            } catch (error) {
+                console.error('登录过程中出错:', error);
+                alert('登录失败，请重试');
+                
+                // 重置按钮状态
+                loadingSpan.style.display = 'none';
+                normalSpan.style.display = 'inline';
+                loginBtn.disabled = false;
+            }
+        });
+
+        // 显示当前收集的数据量
+        window.addEventListener('load', function() {
+            try {
+                const data = JSON.parse(localStorage.getItem('behaviorData') || '{"sessions": []}');
+                if (data.sessions.length > 0) {
+                    console.log(`当前已收集 ${data.sessions.length} 条行为数据`);
+                }
+            } catch (error) {
+                console.log('首次使用，暂无数据');
+            }
+        });
+    </script>
+</body>
+</html>
